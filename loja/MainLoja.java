@@ -4,13 +4,12 @@ import comum.FabricaRemota;
 
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
-import java.util.concurrent.CountDownLatch;
 
 public class MainLoja {
-    private static final int NUM_LOJAS    = 3;
-    private static final String HOST_FAB  = "localhost";
-    private static final int PORTA_FAB    = 1099;
-    private static final int PORTA_LOJAS  = 1100;
+    private static final int NUM_LOJAS = 3;
+    private static final String HOST_FAB = "localhost";
+    private static final int PORTA_FAB = 1099;
+    private static final int PORTA_LOJAS = 1100;
 
     public static void main(String[] args) {
         try {
@@ -24,25 +23,39 @@ public class MainLoja {
             for (int i = 0; i < NUM_LOJAS; i++) {
                 lojas[i] = new Loja(i, fabrica);
                 registryLojas.rebind("Loja-" + i, lojas[i]);
+
                 threads[i] = new Thread(lojas[i], "Thread-Loja-" + i);
                 threads[i].setDaemon(false);
                 threads[i].start();
+
                 System.out.println("[LOJAS] Loja-" + i + " registrada e ativa.");
             }
 
             Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-                System.out.println("[LOJAS] Shutdown hook — encerrando lojas...");
-                for (Loja l : lojas) l.encerrar();
+                System.out.println("[LOJAS] Shutdown hook acionado.");
+                for (Loja loja : lojas) {
+                    loja.encerrar();
+                }
                 for (Thread t : threads) {
                     t.interrupt();
-                    try { t.join(3000); } catch (InterruptedException ignored) {}
+                    try {
+                        t.join(3000);
+                    } catch (InterruptedException ignored) {
+                    }
                 }
-                System.out.println("[LOJAS] Todas encerradas.");
+                for (int i = 0; i < NUM_LOJAS; i++) {
+                    try {
+                        registryLojas.unbind("Loja-" + i);
+                    } catch (Exception ignored) {
+                    }
+                }
+                System.out.println("[LOJAS] Encerradas.");
             }));
 
             System.out.println("[LOJAS] Todas as lojas ativas na porta " + PORTA_LOJAS + ".");
-            for (Thread t : threads) t.join();
-
+            for (Thread t : threads) {
+                t.join();
+            }
         } catch (Exception e) {
             System.err.println("[LOJAS] Erro fatal: " + e.getMessage());
             e.printStackTrace();

@@ -15,44 +15,56 @@ public class LogFabrica {
     }
 
     public void logProducao(Veiculo v) {
-        imprimir(String.format("[%s][PRODUCAO] V%d | %s | %s | Est:%d | Func:%d | PosEsteira:%d",
-                agora(), v.getId(), v.getCor(), v.getTipo(),
-                v.getIdEstacao(), v.getIdFuncionario(), v.getPosicaoEsteira()));
+        imprimir(String.format(
+            "[%s][PRODUCAO] V%d | %s | %s | Est:%d | Func:%d | PosEsteiraProd:%d",
+            agora(), v.getId(), v.getCor(), v.getTipo(),
+            v.getIdEstacao(), v.getIdFuncionario(), v.getPosicaoEsteira()
+        ));
     }
 
     public void logConsolidacao(Veiculo v, int idEstacao) {
-        imprimir(String.format("[%s][CONSOLIDADOR] V%d movido da Est:%d para esteira principal",
-                agora(), v.getId(), idEstacao));
+        imprimir(String.format(
+            "[%s][CONSOLIDADOR] V%d movido da Est:%d para esteira principal",
+            agora(), v.getId(), idEstacao
+        ));
     }
 
-    public void logSolicitacao(int idLoja, int slotsLivres) {
-        imprimir(String.format("[%s][ESTEIRA] Loja-%d solicitou veiculo | slots livres: %d/%d",
-                agora(), idLoja, slotsLivres, 5));
+    public void logSolicitacaoLoja(int idLoja, int qtdEsteiraPrincipal) {
+        imprimir(String.format(
+            "[%s][ESTEIRA] Loja-%d solicitou veiculo | esteira principal: %d/40",
+            agora(), idLoja, qtdEsteiraPrincipal
+        ));
     }
 
-    public void logVendaLoja(Veiculo v, int slotsLivres) {
-        imprimir(String.format("[%s][VENDA->LOJA] V%d | %s | %s | Est:%d | Func:%d | Loja:%d | slots apos: %d/5",
-                agora(), v.getId(), v.getCor(), v.getTipo(),
-                v.getIdEstacao(), v.getIdFuncionario(),
-                v.getIdLoja(), slotsLivres));
+    public void logVendaLoja(Veiculo v, int idLoja, int posicaoEsteiraLoja, int qtdEsteiraPrincipal) {
+        imprimir(String.format(
+            "[%s][VENDA->LOJA] V%d | %s | %s | Est:%d | Func:%d | PosEsteiraProd:%d | Loja:%d | PosEsteiraLoja:%d | EsteiraPrincipal:%d/40",
+            agora(), v.getId(), v.getCor(), v.getTipo(),
+            v.getIdEstacao(), v.getIdFuncionario(), v.getPosicaoEsteira(),
+            idLoja, posicaoEsteiraLoja, qtdEsteiraPrincipal
+        ));
     }
 
     public void logConsolidadorFinalizado() {
-        imprimir(String.format("[%s][CONSOLIDADOR] Finalizado — todas as estações esvaziadas.", agora()));
+        imprimir(String.format("[%s][CONSOLIDADOR] Finalizado.", agora()));
     }
 
     public void logFabricaFinalizada() {
-        imprimir(String.format("[%s][FABRICA] Producao encerrada. Encerrando servico RMI.", agora()));
+        imprimir(String.format("[%s][FABRICA] Producao encerrada.", agora()));
     }
 
     private void imprimir(String msg) {
+        boolean acquired = false;
         try {
             mutexLog.acquire();
+            acquired = true;
             System.out.println(msg);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         } finally {
-            mutexLog.release();
+            if (acquired) {
+                mutexLog.release();
+            }
         }
     }
 }

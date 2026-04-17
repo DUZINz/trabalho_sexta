@@ -13,23 +13,28 @@ public class Funcionario implements Runnable {
     private final Semaphore ferramentaDireita;
     private final BufferCircular<Veiculo> esteiraEstacao;
     private final Semaphore estoque;
+    private final Semaphore esteiraPecas;
     private final AtomicInteger contadorVeiculos;
     private final LogFabrica log;
 
-    private static final int VEICULOS_POR_FUNCIONARIO = 20;
-
-    public Funcionario(int idFuncionario, int idEstacao,
-                       Semaphore ferramentaEsquerda, Semaphore ferramentaDireita,
-                       BufferCircular<Veiculo> esteiraEstacao,
-                       Semaphore estoque,
-                       AtomicInteger contadorVeiculos,
-                       LogFabrica log) {
+    public Funcionario(
+        int idFuncionario,
+        int idEstacao,
+        Semaphore ferramentaEsquerda,
+        Semaphore ferramentaDireita,
+        BufferCircular<Veiculo> esteiraEstacao,
+        Semaphore estoque,
+        Semaphore esteiraPecas,
+        AtomicInteger contadorVeiculos,
+        LogFabrica log
+    ) {
         this.idFuncionario = idFuncionario;
         this.idEstacao = idEstacao;
         this.ferramentaEsquerda = ferramentaEsquerda;
         this.ferramentaDireita = ferramentaDireita;
         this.esteiraEstacao = esteiraEstacao;
         this.estoque = estoque;
+        this.esteiraPecas = esteiraPecas;
         this.contadorVeiculos = contadorVeiculos;
         this.log = log;
     }
@@ -37,18 +42,31 @@ public class Funcionario implements Runnable {
     @Override
     public void run() {
         try {
-            for (int i = 0; i < VEICULOS_POR_FUNCIONARIO; i++) {
-                estoque.acquire();
+            while (true) {
+                if (!solicitarPeca()) {
+                    break;
+                }
+
                 adquirirFerramentas();
                 try {
                     produzirVeiculo();
                 } finally {
                     liberarFerramentas();
                 }
-                Thread.sleep(100 + (long)(Math.random() * 200));
+
+                Thread.sleep(100 + (long) (Math.random() * 200));
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+        }
+    }
+
+    private boolean solicitarPeca() throws InterruptedException {
+        esteiraPecas.acquire();
+        try {
+            return estoque.tryAcquire();
+        } finally {
+            esteiraPecas.release();
         }
     }
 
