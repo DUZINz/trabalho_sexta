@@ -22,6 +22,9 @@ public class BufferCircular<T> {
     private final Semaphore itens;
     private final Semaphore mutex;
 
+    /**
+     * Inicializa o buffer circular e os semaforos de controle.
+     */
     public BufferCircular(int capacidade) {
         this.capacidade = capacidade;
         this.buffer = new Object[capacidade];
@@ -33,6 +36,9 @@ public class BufferCircular<T> {
         this.mutex = new Semaphore(1, true);
     }
 
+    /**
+     * Insere um item no buffer de forma bloqueante quando estiver cheio.
+     */
     public int inserir(T item) throws InterruptedException {
         vagas.acquire();
         mutex.acquire();
@@ -48,6 +54,9 @@ public class BufferCircular<T> {
         }
     }
 
+    /**
+     * Retira um item do buffer de forma bloqueante quando estiver vazio.
+     */
     @SuppressWarnings("unchecked")
     public T retirar() throws InterruptedException {
         itens.acquire();
@@ -64,6 +73,9 @@ public class BufferCircular<T> {
         }
     }
 
+    /**
+     * Retorna a quantidade atual de itens com exclusao mutua.
+     */
     public int getQuantidade() throws InterruptedException {
         mutex.acquire();
         try {
@@ -73,6 +85,9 @@ public class BufferCircular<T> {
         }
     }
 
+    /**
+     * Retorna a capacidade maxima do buffer.
+     */
     public int getCapacidade() {
         return capacidade;
     }

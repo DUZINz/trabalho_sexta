@@ -14,6 +14,10 @@ public class MainCliente {
     private static final int PORTA_LOJAS = 1100;
     private static final int PORTA_CLIENTES = 1200;
 
+    /**
+     * Inicializa o lado cliente: conecta nas lojas, registra clientes remotos,
+     * executa as threads de compra e encerra os bindings ao final.
+     */
     public static void main(String[] args) {
         try {
             Registry registryLojas = LocateRegistry.getRegistry(HOST_LOJAS, PORTA_LOJAS);

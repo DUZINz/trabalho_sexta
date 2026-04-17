@@ -11,6 +11,10 @@ public class MainLoja {
     private static final int PORTA_FAB = 1099;
     private static final int PORTA_LOJAS = 1100;
 
+    /**
+     * Inicializa o processo de lojas: conecta na fabrica, publica lojas no RMI,
+     * inicia as threads de solicitacao e controla encerramento.
+     */
     public static void main(String[] args) {
         try {
             Registry registryFab = LocateRegistry.getRegistry(HOST_FAB, PORTA_FAB);

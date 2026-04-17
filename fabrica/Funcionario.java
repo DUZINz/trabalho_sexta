@@ -17,6 +17,9 @@ public class Funcionario implements Runnable {
     private final AtomicInteger contadorVeiculos;
     private final LogFabrica log;
 
+    /**
+     * Inicializa um funcionario com ferramentas adjacentes e dependencias de producao.
+     */
     public Funcionario(
         int idFuncionario,
         int idEstacao,
@@ -39,6 +42,9 @@ public class Funcionario implements Runnable {
         this.log = log;
     }
 
+    /**
+     * Loop principal do funcionario: solicita peca, pega ferramentas e produz.
+     */
     @Override
     public void run() {
         try {
@@ -61,6 +67,9 @@ public class Funcionario implements Runnable {
         }
     }
 
+    /**
+     * Solicita acesso a esteira de pecas e consome uma unidade do estoque.
+     */
     private boolean solicitarPeca() throws InterruptedException {
         esteiraPecas.acquire();
         try {
@@ -70,6 +79,9 @@ public class Funcionario implements Runnable {
         }
     }
 
+    /**
+     * Adquire as duas ferramentas necessarias usando ordem alternada para reduzir deadlock.
+     */
     private void adquirirFerramentas() throws InterruptedException {
         if (idFuncionario % 2 == 0) {
             ferramentaEsquerda.acquire();
@@ -80,11 +92,17 @@ public class Funcionario implements Runnable {
         }
     }
 
+    /**
+     * Libera as ferramentas apos a producao do veiculo.
+     */
     private void liberarFerramentas() {
         ferramentaEsquerda.release();
         ferramentaDireita.release();
     }
 
+    /**
+     * Cria o veiculo, insere na esteira da estacao e registra o log de producao.
+     */
     private void produzirVeiculo() throws InterruptedException {
         int idVeiculo = contadorVeiculos.incrementAndGet();
         Veiculo veiculo = new Veiculo(idVeiculo, idEstacao, idFuncionario);

@@ -21,6 +21,9 @@ public class Loja extends UnicastRemoteObject implements LojaRemota, Runnable {
     private static final int MAX_TENTATIVAS_RMI = 5;
     private static final long ESPERA_RETRY_MS = 2000;
 
+    /**
+     * Inicializa a loja remota com esteira local e referencia da fabrica.
+     */
     public Loja(int id, FabricaRemota fabrica) throws RemoteException {
         super();
         this.id = id;
@@ -30,6 +33,9 @@ public class Loja extends UnicastRemoteObject implements LojaRemota, Runnable {
         this.ativa = new AtomicBoolean(true);
     }
 
+    /**
+     * Loop principal da loja para solicitar e receber veiculos da fabrica.
+     */
     @Override
     public void run() {
         while (ativa.get() && !Thread.currentThread().isInterrupted()) {
@@ -38,6 +44,9 @@ public class Loja extends UnicastRemoteObject implements LojaRemota, Runnable {
         log.logEncerramento();
     }
 
+    /**
+     * Solicita veiculo para a fabrica com tentativas de recuperacao em falhas remotas.
+     */
     private void solicitarVeiculoDaFabrica() {
         int tentativa = 0;
         while (tentativa < MAX_TENTATIVAS_RMI && ativa.get()) {
@@ -73,6 +82,9 @@ public class Loja extends UnicastRemoteObject implements LojaRemota, Runnable {
         }
     }
 
+    /**
+     * Vende um veiculo para cliente remoto, bloqueando quando o estoque local estiver vazio.
+     */
     @Override
     public void venderParaCliente(ClienteRemota cliente) throws RemoteException, InterruptedException {
         int idCliente = cliente.getId();
@@ -90,10 +102,16 @@ public class Loja extends UnicastRemoteObject implements LojaRemota, Runnable {
         }
     }
 
+    /**
+     * Sinaliza encerramento da loja para finalizar o loop principal.
+     */
     public void encerrar() {
         ativa.set(false);
     }
 
+    /**
+     * Retorna o id remoto da loja.
+     */
     @Override
     public int getId() throws RemoteException {
         return id;

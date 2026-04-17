@@ -22,6 +22,9 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
     private static final int MAX_TENTATIVAS_RMI = 3;
     private static final long ESPERA_RETRY_MS = 1500;
 
+    /**
+     * Inicializa o cliente com acesso remoto as lojas e sua garagem local.
+     */
     public Cliente(int id, LojaRemota[] lojas, Semaphore mutexLog) throws RemoteException {
         super();
         this.id = id;
@@ -30,6 +33,9 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
         this.garagem = new BufferCircular<>(CAPACIDADE_GARAGEM);
     }
 
+    /**
+     * Executa o ciclo de compras do cliente em thread propria.
+     */
     @Override
     public void run() {
         int totalCompras = 1 + random.nextInt(MAX_COMPRAS);
@@ -51,6 +57,9 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
         log("Finalizou. Garagem com " + getGaragemSizeInterno() + " veiculo(s).");
     }
 
+    /**
+     * Tenta comprar em uma loja aleatoria com politica de tentativas em caso de falha RMI.
+     */
     private void tentarComprar() {
         int tentativa = 0;
 
@@ -85,11 +94,17 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
         }
     }
 
+    /**
+     * Retorna o id remoto do cliente.
+     */
     @Override
     public int getId() throws RemoteException {
         return id;
     }
 
+    /**
+     * Recebe um veiculo da loja e armazena na garagem local.
+     */
     @Override
     public void receberVeiculo(Veiculo veiculo, int idLoja) throws RemoteException {
         try {
@@ -102,11 +117,17 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
         }
     }
 
+    /**
+     * Retorna a quantidade atual de veiculos na garagem.
+     */
     @Override
     public int getQuantidadeGaragem() throws RemoteException {
         return getGaragemSizeInterno();
     }
 
+    /**
+     * Consulta internamente o tamanho da garagem com tratamento de interrupcao.
+     */
     private int getGaragemSizeInterno() {
         try {
             return garagem.getQuantidade();
@@ -116,6 +137,9 @@ public class Cliente extends UnicastRemoteObject implements ClienteRemota, Runna
         }
     }
 
+    /**
+     * Escreve mensagens de log do cliente com exclusao mutua para evitar mistura de saida.
+     */
     private void log(String msg) {
         boolean acquired = false;
         try {

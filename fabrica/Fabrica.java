@@ -25,6 +25,9 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
     private final LogFabrica log;
     private Thread threadConsolidador;
 
+    /**
+     * Inicializa a fabrica, estacoes de producao e thread consolidadora.
+     */
     public Fabrica() throws RemoteException {
         super();
         this.estoque = new Semaphore(ESTOQUE_INICIAL, true);
@@ -42,6 +45,9 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
         iniciarConsolidador();
     }
 
+    /**
+     * Inicia a thread que consolida veiculos das estacoes para esteira principal.
+     */
     private void iniciarConsolidador() {
         threadConsolidador = new Thread(() -> {
             int estacaoAtual = 0;
@@ -68,6 +74,9 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
         threadConsolidador.start();
     }
 
+    /**
+     * Verifica se ainda existem veiculos pendentes nas esteiras das estacoes.
+     */
     private boolean pendentesNasEstacoes() {
         for (EstacaoProducao estacao : estacoes) {
             try {
@@ -82,12 +91,18 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
         return false;
     }
 
+    /**
+     * Dispara o inicio da producao em todas as estacoes.
+     */
     public void iniciar() {
         for (EstacaoProducao estacao : estacoes) {
             estacao.iniciar();
         }
     }
 
+    /**
+     * Aguarda o termino da producao e o encerramento da consolidacao.
+     */
     public void aguardar() throws InterruptedException {
         for (EstacaoProducao estacao : estacoes) {
             estacao.aguardar();
@@ -97,12 +112,18 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
         log.logFabricaFinalizada();
     }
 
+    /**
+     * Metodo remoto para loja solicitar um veiculo da esteira principal.
+     */
     @Override
     public Veiculo solicitarVeiculo(int idLoja) throws RemoteException, InterruptedException {
         log.logSolicitacaoLoja(idLoja, esteiraPrincipal.getQuantidade());
         return esteiraPrincipal.retirar();
     }
 
+    /**
+     * Metodo remoto que confirma o recebimento do veiculo na loja para completar o log.
+     */
     @Override
     public void confirmarRecebimentoLoja(Veiculo veiculo, int idLoja, int posicaoEsteiraLoja) throws RemoteException {
         veiculo.setIdLoja(idLoja);
@@ -119,6 +140,9 @@ public class Fabrica extends UnicastRemoteObject implements FabricaRemota {
         log.logVendaLoja(veiculo, idLoja, posicaoEsteiraLoja, qtdEsteiraPrincipal);
     }
 
+    /**
+     * Retorna a quantidade atual de pecas disponiveis na fabrica.
+     */
     @Override
     public int getPecasDisponiveis() throws RemoteException {
         return estoque.availablePermits();

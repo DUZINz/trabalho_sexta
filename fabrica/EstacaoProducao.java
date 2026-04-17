@@ -15,6 +15,9 @@ public class EstacaoProducao {
     private final Semaphore[] ferramentas;
     private final Thread[] threads;
 
+    /**
+     * Monta uma estacao de producao com funcionarios e ferramentas circulares.
+     */
     public EstacaoProducao(
         int id,
         Semaphore estoque,
@@ -41,22 +44,34 @@ public class EstacaoProducao {
         }
     }
 
+    /**
+     * Inicia todas as threads de funcionarios da estacao.
+     */
     public void iniciar() {
         for (Thread t : threads) {
             t.start();
         }
     }
 
+    /**
+     * Aguarda o termino de todas as threads da estacao.
+     */
     public void aguardar() throws InterruptedException {
         for (Thread t : threads) {
             t.join();
         }
     }
 
+    /**
+     * Retorna o identificador da estacao.
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * Retorna a esteira local da estacao para leitura/consumo externo.
+     */
     public BufferCircular<Veiculo> getEsteira() {
         return esteiraEstacao;
     }
